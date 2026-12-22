@@ -1,0 +1,417 @@
+La distribución hipergeométrica se utiliza cuando se selecciona una muestra de una población finita que contiene dos tipos de elementos y la selección se realiza **sin reemplazo**.
+
+Si una población contiene $N$ elementos, de los cuales $K$ presentan la característica de interés, y se selecciona una muestra de tamaño $n$, la probabilidad de obtener exactamente $x$ elementos con dicha característica es:
+
+$$
+P(X=x)=\frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}
+$$
+
+- $N$ es el tamaño total de la población.
+- $K$ es el número de elementos con la característica de interés.
+- $N-K$ es el número de elementos sin la característica.
+- $n$ es el tamaño de la muestra.
+- $x$ es el número de elementos de interés encontrados en la muestra.
+
+<WorkedExample title="Texas Instruments">
+
+Texas Instruments recibe un lote de 24 microcontroladores, de los cuales 5 presentan una falla de fabricación. El departamento de calidad selecciona 6 microcontroladores al azar, sin reemplazo.
+
+1. ¿Cuál es la probabilidad de encontrar exactamente 2 defectuosos?
+2. ¿Cuál es la probabilidad de encontrar como máximo 1 defectuoso?
+3. ¿Cuál es la probabilidad de encontrar por lo menos 3 defectuosos?
+
+Definimos $X$ como el número de microcontroladores defectuosos seleccionados.
+
+$$
+N=24,\quad K=5,\quad N-K=19,\quad n=6
+$$
+
+##### Combinaciones en R
+
+La función `choose(n, x)` calcula directamente la combinación $\binom n x$. Por ejemplo, `choose(5, 2)` calcula $\binom 5 2$. Esto permite escribir la fórmula hipergeométrica en R de forma muy similar a su expresión matemática.
+
+##### a) Exactamente 2 defectuosos
+
+La expresión «exactamente 2» corresponde a $P(X=2)$. Aplicando la fórmula hipergeométrica:
+
+$$
+P(X=2)=\frac{\binom{5}{2}\binom{19}{4}}{\binom{24}{6}}
+$$
+
+**Aplicando la fórmula en R.**
+
+```r
+N <- 24
+K <- 5
+n <- 6
+x <- 2
+
+prob_a_formula <-
+  (choose(K, x) *
+    choose(N - K, n - x)) /
+  choose(N, n)
+
+prob_a_formula
+```
+
+<Result>
+
+$P(X=2)\approx0.2880=28.80\%$
+
+</Result>
+
+**Función directa en R.** `dhyper()` calcula la probabilidad de obtener un número exacto de elementos con la característica de interés.
+
+```r
+dhyper(
+  x = 2,
+  m = 5,
+  n = 19,
+  k = 6
+)
+```
+
+<Result>
+
+$0.28797$
+
+</Result>
+
+##### b) Como máximo 1 defectuoso
+
+La expresión «como máximo 1» significa $X\le1$. Por lo tanto:
+
+$$
+P(X\le1)=P(X=0)+P(X=1)
+$$
+
+$$
+P(X\le1)=\sum_{x=0}^{1}\frac{\binom{5}{x}\binom{19}{6-x}}{\binom{24}{6}}
+$$
+
+**Aplicando la fórmula en R.**
+
+```r
+N <- 24
+K <- 5
+n <- 6
+x <- 0:1
+
+probabilidades_b <-
+  (choose(K, x) *
+    choose(N - K, n - x)) /
+  choose(N, n)
+prob_b_formula <- sum(probabilidades_b)
+prob_b_formula
+```
+
+<Result>
+
+$P(X\le1)\approx0.6335=63.35\%$
+
+</Result>
+
+**Función directa en R.** `phyper()` calcula la probabilidad acumulada $P(X\le x)$ hasta un determinado valor.
+
+```r
+phyper(
+  q = 1,
+  m = 5,
+  n = 19,
+  k = 6
+)
+```
+
+<Result>
+
+$0.63354$
+
+</Result>
+
+##### c) Por lo menos 3 defectuosos
+
+La expresión «por lo menos 3» significa $X\ge3$. Utilizando el complemento:
+
+$$
+P(X\ge3)=1-P(X\le2)
+$$
+
+**Aplicando la fórmula en R.**
+
+```r
+N <- 24
+K <- 5
+n <- 6
+x <- 0:2
+
+probabilidades_c <-
+  (choose(K, x) *
+    choose(N - K, n - x)) /
+  choose(N, n)
+prob_c_formula <- 1 - sum(probabilidades_c)
+
+prob_c_formula
+```
+
+<Result>
+
+$P(X\ge3)\approx0.0785=7.85\%$
+
+</Result>
+
+**Función directa en R.** Como `phyper()` calcula por defecto $P(X\le x)$, para obtener $P(X\ge3)$ se utiliza el complemento de la probabilidad acumulada hasta $2$.
+
+```r
+1 - phyper(
+  q = 2,
+  m = 5,
+  n = 19,
+  k = 6
+)
+```
+
+<Result>
+
+$0.07849$
+
+</Result>
+
+</WorkedExample>
+
+#### ¿Cuándo utilizar dhyper() y phyper()?
+
+- `dhyper()` se utiliza para una probabilidad exacta, $P(X=x)$.
+- `phyper()` acumula las probabilidades desde $0$ hasta el valor indicado, $P(X\le x)$.
+
+#### Ejercicios propuestos
+
+<Exercise number={1}>
+
+Air France dispone de 20 equipos de comunicación para una revisión técnica, de los cuales 4 presentan fallas menores. Se seleccionan 5 equipos al azar, sin reemplazo.
+
+1. ¿Cuál es la probabilidad de seleccionar exactamente 1 equipo con falla?
+2. ¿Cuál es la probabilidad de que ninguno presente fallas?
+3. ¿Cuál es la probabilidad de seleccionar 2 o menos equipos con falla?
+
+<ExerciseSolution>
+
+Sea $X$ el número de equipos con falla entre los seleccionados. El muestreo sin reemplazo da un modelo hipergeométrico con $N=20$, $K=4$ y $n=5$. Para cada valor $x$, se eligen $x$ equipos de los $4$ con falla y $5-x$ de los $16$ restantes.
+
+$$
+p_x=P(X=x)=\frac{\binom{4}{x}\binom{16}{5-x}}{\binom{20}{5}}
+$$
+
+1. **Exactamente un equipo con falla.** Elegimos uno con falla y cuatro sin ella.
+
+   $$
+   P(X=1)=p_1=\frac{7280}{15504}\approx 0.469556
+   $$
+
+2. **Ningún equipo con falla.** Los cinco seleccionados salen del grupo de 16 equipos sin falla.
+
+   $$
+   P(X=0)=p_0=\frac{4368}{15504}\approx 0.281734
+   $$
+
+3. **Dos o menos equipos con falla.** Sumamos los casos $x=0,1,2$.
+
+   $$
+   \begin{aligned}
+   P(X\le2)&=p_0+p_1+p_2\\
+   &=\frac{4368+7280+3360}{15504}\\
+   &\approx 0.968008
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+N <- 20
+K <- 4
+n <- 5
+
+c(
+  a = dhyper(x = 1, m = K, n = N - K, k = n),
+  b = dhyper(x = 0, m = K, n = N - K, k = n),
+  c = phyper(q = 2, m = K, n = N - K, k = n)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={2}>
+
+En una planta de Coca-Cola se inspecciona un lote de 30 botellas, de las cuales 6 presentan defectos de sellado. Se seleccionan 8 botellas al azar, sin reemplazo.
+
+1. ¿Cuál es la probabilidad de encontrar exactamente 2 botellas defectuosas?
+2. ¿Cuál es la probabilidad de encontrar por lo menos 1 defectuosa?
+3. ¿Cuál es la probabilidad de encontrar como máximo 3 defectuosas?
+
+<ExerciseSolution>
+
+Sea $X$ el número de botellas con defectos de sellado entre las ocho seleccionadas. Usamos el modelo hipergeométrico con $N=30$, $K=6$ y $n=8$. Las $8-x$ botellas sin defecto se eligen entre las otras 24.
+
+$$
+p_x=P(X=x)=\frac{\binom{6}{x}\binom{24}{8-x}}{\binom{30}{8}}
+$$
+
+1. **Exactamente dos defectuosas.** Sustituimos $x=2$ para elegir dos con defecto y seis sin defecto.
+
+   $$
+   P(X=2)=p_2=\frac{2018940}{5852925}\approx 0.344945
+   $$
+
+2. **Por lo menos una defectuosa.** Usamos el complemento del caso en que las ocho botellas están en buen estado.
+
+   $$
+   \begin{aligned}
+   P(X\ge1)&=1-p_0\\
+   &=1-\frac{735471}{5852925}\\
+   &\approx 0.874341
+   \end{aligned}
+   $$
+
+3. **Como máximo tres defectuosas.** Sumamos las probabilidades de cero, una, dos y tres botellas defectuosas.
+
+   $$
+   \begin{aligned}
+   P(X\le3)&=p_0+p_1+p_2+p_3\\
+   &=\frac{5681115}{5852925}\approx 0.970645
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+N <- 30
+K <- 6
+n <- 8
+
+c(
+  a = dhyper(x = 2, m = K, n = N - K, k = n),
+  b = 1 - dhyper(x = 0, m = K, n = N - K, k = n),
+  c = phyper(q = 3, m = K, n = N - K, k = n)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={3}>
+
+El Banco Mercantil Santa Cruz revisa 25 solicitudes de crédito, de las cuales 7 presentan documentación incompleta. Se seleccionan 6 solicitudes al azar para una auditoría, sin reemplazo.
+
+1. ¿Cuál es la probabilidad de que exactamente 2 tengan documentación incompleta?
+2. ¿Cuál es la probabilidad de que por lo menos 3 tengan documentación incompleta?
+3. ¿Cuál es la probabilidad de que como máximo 1 tenga documentación incompleta?
+
+<ExerciseSolution>
+
+Sea $X$ el número de solicitudes con documentación incompleta entre las seis elegidas. El modelo hipergeométrico tiene $N=25$, $K=7$ y $n=6$. Las $6-x$ solicitudes completas se eligen de un grupo de 18.
+
+$$
+p_x=P(X=x)=\frac{\binom{7}{x}\binom{18}{6-x}}{\binom{25}{6}}
+$$
+
+1. **Exactamente dos solicitudes incompletas.** Elegimos dos incompletas y cuatro completas, así que sustituimos $x=2$.
+
+   $$
+   P(X=2)=p_2=\frac{64260}{177100}\approx 0.362846
+   $$
+
+2. **Por lo menos tres solicitudes incompletas.** Restamos del total los casos con cero, una o dos incompletas.
+
+   $$
+   \begin{aligned}
+   P(X\ge3)&=1-(p_0+p_1+p_2)\\
+   &=1-\frac{142800}{177100}\\
+   &\approx 0.193676
+   \end{aligned}
+   $$
+
+3. **Como máximo una solicitud incompleta.** Sumamos los casos $x=0$ y $x=1$.
+
+   $$
+   \begin{aligned}
+   P(X\le1)&=p_0+p_1\\
+   &=\frac{18564+59976}{177100}\\
+   &\approx 0.443478
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+N <- 25
+K <- 7
+n <- 6
+
+c(
+  a = dhyper(x = 2, m = K, n = N - K, k = n),
+  b = 1 - phyper(q = 2, m = K, n = N - K, k = n),
+  c = phyper(q = 1, m = K, n = N - K, k = n)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={4}>
+
+Boeing tiene un lote de 18 componentes aeronáuticos, de los cuales 4 requieren una inspección adicional. Se seleccionan 5 componentes al azar, sin reemplazo.
+
+1. ¿Cuál es la probabilidad de seleccionar exactamente 1 componente que requiera inspección adicional?
+2. ¿Cuál es la probabilidad de seleccionar 2 o menos de esos componentes?
+3. ¿Cuál es la probabilidad de no seleccionar ninguno?
+
+<ExerciseSolution>
+
+Sea $X$ el número de componentes seleccionados que requieren inspección adicional. Como se elige sin reemplazo, usamos el modelo hipergeométrico con $N=18$, $K=4$ y $n=5$. Los $5-x$ componentes restantes se eligen entre los 14 que no requieren esa inspección.
+
+$$
+p_x=P(X=x)=\frac{\binom{4}{x}\binom{14}{5-x}}{\binom{18}{5}}
+$$
+
+1. **Exactamente un componente.** Elegimos un componente del grupo que requiere la inspección y cuatro del otro grupo.
+
+   $$
+   P(X=1)=p_1=\frac{4004}{8568}\approx 0.467320
+   $$
+
+2. **Dos o menos componentes.** Sumamos los casos $x=0,1,2$.
+
+   $$
+   \begin{aligned}
+   P(X\le2)&=p_0+p_1+p_2\\
+   &=\frac{2002+4004+2184}{8568}\\
+   &\approx 0.955882
+   \end{aligned}
+   $$
+
+3. **Ningún componente.** Los cinco seleccionados salen del grupo de 14 que no requiere la inspección adicional.
+
+   $$
+   P(X=0)=p_0=\frac{2002}{8568}\approx 0.233660
+   $$
+
+**Solución en R**
+
+```r
+N <- 18
+K <- 4
+n <- 5
+
+c(
+  a = dhyper(x = 1, m = K, n = N - K, k = n),
+  b = phyper(q = 2, m = K, n = N - K, k = n),
+  c = dhyper(x = 0, m = K, n = N - K, k = n)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>

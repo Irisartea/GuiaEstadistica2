@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es-BO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Guía académica de Estadística II de la UPSA. Estudiá las distribuciones de probabilidad con teoría, ejemplos resueltos en R y ejercicios propuestos." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Guía de Estadística II · UPSA</title>
+    <script>
+      const root = document.documentElement;
+      root.dataset.systemTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      try {
+        const theme = localStorage.getItem('estadistica-ii-tema');
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

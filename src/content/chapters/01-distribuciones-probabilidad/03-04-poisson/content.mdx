@@ -1,0 +1,328 @@
+La distribución de Poisson se utiliza para modelar el número de veces que ocurre un evento dentro de un intervalo determinado de tiempo, espacio o cualquier otra unidad de observación.
+
+Los eventos deben ocurrir de manera independiente y con una tasa promedio constante. El parámetro $\lambda$ es el número promedio de eventos en el intervalo analizado.
+
+Si $X$ representa el número de eventos que ocurren en un intervalo, entonces $X\sim\operatorname{Poisson}(\lambda)$. Su función de probabilidad está dada por:
+
+$$
+P(X=x)=\frac{e^{-\lambda}\lambda^x}{x!}
+$$
+
+- $x$ es el número de eventos de interés.
+- $\lambda$ es el número promedio de eventos en el intervalo analizado.
+- $e$ es la constante matemática aproximadamente igual a $2.71828$.
+
+Cuando el intervalo de tiempo cambia, el valor de $\lambda$ se ajusta proporcionalmente:
+
+$$
+\lambda_{\text{nuevo}}
+=\lambda_{\text{original}}
+\left(\frac{t_{\text{nuevo}}}{t_{\text{original}}}\right)
+$$
+
+<WorkedExample title="GOL Linhas Aéreas">
+
+El centro de atención de GOL Linhas Aéreas recibe en promedio 3 consultas por hora.
+
+1. ¿Cuál es la probabilidad de recibir al menos una consulta dentro de los próximos 20 minutos?
+2. ¿Cuál es la probabilidad de que transcurran más de 90 minutos antes de recibir una nueva consulta?
+
+Sea $X$ el número de consultas que se reciben en el intervalo que se esté analizando y $T$ el tiempo de espera en minutos hasta la próxima consulta. La tasa promedio es de $3$ consultas por hora.
+
+##### a) Al menos una consulta en 20 minutos
+
+Primero ajustamos la tasa promedio al intervalo de 20 minutos:
+
+$$
+20\text{ minutos}=\frac{20}{60}\text{ horas},
+\qquad
+\lambda_{20}=3\left(\frac{20}{60}\right)=1
+$$
+
+Por lo tanto, $X\sim\operatorname{Poisson}(1)$. La expresión «al menos una consulta» significa $P(X\ge1)$. Utilizando el complemento:
+
+$$
+P(X\ge1)=1-P(X=0)
+$$
+
+Aplicando la fórmula de Poisson:
+
+$$
+P(X\ge1)=1-\frac{e^{-1}(1)^0}{0!}
+$$
+
+**Aplicando la fórmula en R.** La función `exp()` permite representar la potencia de la constante $e$.
+
+```r
+lambda <- 3 * (20 / 60)
+x <- 0
+prob_0 <-
+  exp(-lambda) *
+  lambda^x /
+  factorial(x)
+
+prob_a_formula <- 1 - prob_0
+prob_a_formula
+```
+
+<Result>
+
+$P(X\ge1)\approx0.6321=63.21\%$
+
+</Result>
+
+**Función directa en R.** `ppois()` calcula la probabilidad acumulada $P(X\le x)$. Para «al menos una consulta» se usa el complemento de $P(X\le0)$.
+
+```r
+1 - ppois(
+  q = 0,
+  lambda = 3 * (20 / 60)
+)
+```
+
+##### b) Más de 90 minutos antes de una nueva consulta
+
+Que transcurran más de 90 minutos antes de recibir una nueva consulta significa que durante esos 90 minutos no ocurre ninguna consulta.
+
+$$
+P(T>90)=P(X=0)
+$$
+
+Primero ajustamos $\lambda$ al nuevo intervalo:
+
+$$
+90\text{ minutos}=\frac{90}{60}\text{ horas}=1.5\text{ horas},
+\qquad
+\lambda_{90}=3(1.5)=4.5
+$$
+
+Por lo tanto, $X\sim\operatorname{Poisson}(4.5)$. Aplicando la fórmula para $P(X=0)$:
+
+$$
+P(X=0)=\frac{e^{-4.5}(4.5)^0}{0!}
+$$
+
+**Aplicando la fórmula en R.**
+
+```r
+lambda <- 3 * (90 / 60)
+x <- 0
+
+prob_b_formula <-
+  exp(-lambda) *
+  lambda^x /
+  factorial(x)
+prob_b_formula
+```
+
+<Result>
+
+$P(T>90)\approx0.0111=1.11\%$
+
+</Result>
+
+**Función directa en R.** `dpois()` calcula la probabilidad de que ocurran exactamente cero consultas.
+
+```r
+dpois(
+  x = 0,
+  lambda = 3 * (90 / 60)
+)
+```
+
+</WorkedExample>
+
+#### ¿Cuándo utilizar dpois() y ppois()?
+
+- `dpois()` calcula una probabilidad exacta $P(X=x)$. Por ejemplo, `dpois(0, lambda)` calcula $P(X=0)$.
+- `ppois()` calcula una probabilidad acumulada $P(X\le x)$ desde $0$ hasta el valor indicado. Por ejemplo, `ppois(3, lambda)` calcula $P(X\le3)$.
+
+#### Ejercicios propuestos
+
+<Exercise number={1}>
+
+El sistema de atención al cliente de Air France recibe en promedio 2 solicitudes por hora.
+
+1. ¿Cuál es la probabilidad de recibir al menos una solicitud dentro de los próximos 30 minutos?
+2. ¿Cuál es la probabilidad de que el tiempo antes de recibir una nueva solicitud exceda 2 horas?
+
+<ExerciseSolution>
+
+Sea $X_t$ el número de solicitudes recibidas en $t$ horas. Como la tasa es de 2 solicitudes por hora, $X_t\sim\operatorname{Poisson}(2t)$.
+
+1. **Al menos una solicitud en 30 minutos.** En media hora, $\lambda=2(0.5)=1$. Tomamos el complemento de recibir cero solicitudes.
+
+   $$
+   P(X_{0.5}\ge1)=1-\frac{e^{-1}1^0}{0!}\approx0.632121
+   $$
+
+2. **Esperar más de 2 horas.** En esas 2 horas deben recibirse cero solicitudes. La media es $\lambda=2(2)=4$.
+
+   $$
+   P(X_2=0)=\frac{e^{-4}4^0}{0!}\approx0.018316
+   $$
+
+**Solución en R**
+
+```r
+tasa_hora <- 2
+lambda_30_min <- tasa_hora * (30 / 60)
+lambda_2_horas <- tasa_hora * 2
+
+c(
+  a = ppois(0, lambda = lambda_30_min, lower.tail = FALSE),
+  b = dpois(0, lambda = lambda_2_horas)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={2}>
+
+En una línea de soporte técnico de Texas Instruments se reciben en promedio 4 reportes de fallas por día.
+
+1. ¿Cuál es la probabilidad de recibir al menos un reporte durante las próximas 6 horas?
+2. ¿Cuál es la probabilidad de que transcurran más de 12 horas sin recibir ningún reporte?
+
+<ExerciseSolution>
+
+Sea $X_t$ el número de reportes en $t$ horas. La media es de 4 reportes por cada 24 horas, así que $X_t\sim\operatorname{Poisson}(4t/24)$.
+
+1. **Al menos un reporte en 6 horas.** Para ese intervalo, $\lambda=4(6/24)=1$. Restamos la probabilidad de cero reportes.
+
+   $$
+   P(X_6\ge1)=1-\frac{e^{-1}1^0}{0!}\approx0.632121
+   $$
+
+2. **Más de 12 horas sin reportes.** Esto equivale a cero reportes en 12 horas, con media $\lambda=4(12/24)=2$.
+
+   $$
+   P(X_{12}=0)=\frac{e^{-2}2^0}{0!}\approx0.135335
+   $$
+
+**Solución en R**
+
+```r
+tasa_dia <- 4
+lambda_6_horas <- tasa_dia * (6 / 24)
+lambda_12_horas <- tasa_dia * (12 / 24)
+
+c(
+  a = ppois(0, lambda = lambda_6_horas, lower.tail = FALSE),
+  b = dpois(0, lambda = lambda_12_horas)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={3}>
+
+Una empresa manufacturera registra en promedio 4 fallas menores por jornada de producción. Determine la probabilidad de que durante una jornada se presenten:
+
+1. Ninguna falla.
+2. Exactamente 2 fallas.
+3. Como máximo 3 fallas.
+4. Más de 5 fallas.
+
+<ExerciseSolution>
+
+Sea $X$ el número de fallas menores en una jornada. La media por jornada es 4, por lo que $X\sim\operatorname{Poisson}(4)$.
+
+1. **Ninguna falla.** Sustituimos $x=0$.
+
+   $$
+   P(X=0)=\frac{e^{-4}4^0}{0!}\approx0.018316
+   $$
+
+2. **Exactamente 2 fallas.** Sustituimos $x=2$.
+
+   $$
+   P(X=2)=\frac{e^{-4}4^2}{2!}\approx0.146525
+   $$
+
+3. **Como máximo 3 fallas.** Sumamos las probabilidades desde cero hasta tres.
+
+   $$
+   P(X\le3)=\sum_{x=0}^{3}\frac{e^{-4}4^x}{x!}\approx0.433470
+   $$
+
+4. **Más de 5 fallas.** El complemento contiene de cero a cinco fallas.
+
+   $$
+   P(X>5)=1-\sum_{x=0}^{5}\frac{e^{-4}4^x}{x!}\approx0.214870
+   $$
+
+**Solución en R**
+
+```r
+lambda <- 4
+
+c(
+  a = dpois(0, lambda),
+  b = dpois(2, lambda),
+  c = ppois(3, lambda),
+  d = ppois(5, lambda, lower.tail = FALSE)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={4}>
+
+En una línea de producción de Coca-Cola se detectan en promedio 3 defectos de etiquetado por hora. Determine la probabilidad de que durante una hora se detecten:
+
+1. Exactamente 1 defecto.
+2. Exactamente 3 defectos.
+3. 2 defectos o menos.
+4. Al menos 4 defectos.
+
+<ExerciseSolution>
+
+Sea $X$ el número de defectos de etiquetado detectados durante una hora. Como la media es de 3 defectos por hora, $X\sim\operatorname{Poisson}(3)$.
+
+1. **Exactamente 1 defecto.** Sustituimos $x=1$.
+
+   $$
+   P(X=1)=\frac{e^{-3}3^1}{1!}\approx0.149361
+   $$
+
+2. **Exactamente 3 defectos.** Sustituimos $x=3$.
+
+   $$
+   P(X=3)=\frac{e^{-3}3^3}{3!}\approx0.224042
+   $$
+
+3. **2 defectos o menos.** Sumamos desde cero hasta dos defectos.
+
+   $$
+   P(X\le2)=\sum_{x=0}^{2}\frac{e^{-3}3^x}{x!}\approx0.423190
+   $$
+
+4. **Al menos 4 defectos.** Restamos la probabilidad de observar como máximo tres.
+
+   $$
+   P(X\ge4)=1-\sum_{x=0}^{3}\frac{e^{-3}3^x}{x!}\approx0.352768
+   $$
+
+**Solución en R**
+
+```r
+lambda <- 3
+
+c(
+  a = dpois(1, lambda),
+  b = dpois(3, lambda),
+  c = ppois(2, lambda),
+  d = ppois(3, lambda, lower.tail = FALSE)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>

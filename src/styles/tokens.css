@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f9fc;
+  --surface: #ffffff;
+  --wash: #eef3fb;
+  --ink: #0f1c2e;
+  --muted: #55657c;
+  --accent: #2456c4;
+  --accent-soft: rgb(36 86 196 / .09);
+  --accent-2: #6a4ee0;
+  --action: #1f4fb8;
+  --action-hover: #173f99;
+  --on-action: #fff;
+  --blue: #1f4fb8;
+  --line: #e1e8f2;
+  --line-strong: #b9c7da;
+  --chart-soft: #7c9fd8;
+  --focus: #2456c4;
+  --selection: #d6e4ff;
+
+  --hero: #f2f6fd;
+  --hero-tint: #dce8fc;
+  --hero-glow: #e9e4fb;
+  --home-hero:
+    radial-gradient(60rem 30rem at 92% 18%, var(--hero-tint), transparent 70%),
+    radial-gradient(40rem 24rem at 8% 110%, var(--hero-glow), transparent 70%),
+    var(--hero);
+  --formula: #f3f7fd;
+  --code: #f5f8fc;
+  --code-header: #ebf1f9;
+  --code-number: #a1471f;
+  --code-keyword: #7440a0;
+  --code-string: #1f6a55;
+  --footer: #0f1c2e;
+  --footer-ink: #b9c6da;
+  --overlay: rgb(12 22 40 / .42);
+  --panel-shadow: rgb(20 40 80 / .1);
+  --shadow-sm: 0 1px 2px rgb(15 28 46 / .04), 0 2px 8px rgb(15 28 46 / .04);
+  --shadow-md: 0 2px 4px rgb(15 28 46 / .04), 0 12px 32px -8px rgb(31 79 184 / .14);
+  --header-bg: rgb(247 249 252 / .78);
+
+  --display: 'Plus Jakarta Sans Variable', 'Manrope Variable', system-ui, sans-serif;
+  --serif: var(--display);
+  --sans: 'Manrope Variable', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --header: 4.5rem;
+  --radius: .75rem;
+  --radius-sm: .5rem;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-soft: cubic-bezier(.4, 0, .2, 1);
+}
+
+:root[data-theme='dark'], :root:not([data-theme])[data-system-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0b1220;
+  --surface: #111a2c;
+  --wash: #16223a;
+  --ink: #e8eef8;
+  --muted: #9aabc4;
+  --accent: #8db4ff;
+  --accent-soft: rgb(141 180 255 / .1);
+  --accent-2: #b8a2ff;
+  --action: #8db4ff;
+  --action-hover: #b3ccff;
+  --on-action: #0a1530;
+  --blue: #2a5ad0;
+  --line: #1f2c45;
+  --line-strong: #34466a;
+  --chart-soft: #4f78c4;
+  --focus: #a9c6ff;
+  --selection: #2b4677;
+
+  --hero: #0d1526;
+  --hero-tint: #15264a;
+  --hero-glow: #1d1a40;
+  --formula: #0f192b;
+  --code: #0d1626;
+  --code-header: #131f35;
+  --code-number: #ffb98f;
+  --code-keyword: #d4b8ff;
+  --code-string: #9fdcc0;
+  --footer: #080d18;
+  --footer-ink: #8fa0ba;
+  --overlay: rgb(2 6 13 / .66);
+  --panel-shadow: rgb(0 0 0 / .4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .3);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / .25), 0 16px 36px -10px rgb(0 0 0 / .55);
+  --header-bg: rgb(11 18 32 / .72);
+}
+
+@media (max-width: 670px) { :root { --header: 4rem; } }

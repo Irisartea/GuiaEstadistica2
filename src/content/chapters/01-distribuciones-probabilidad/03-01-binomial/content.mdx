@@ -1,0 +1,391 @@
+La distribución binomial se utiliza cuando se realizan $n$ ensayos independientes y cada ensayo presenta únicamente dos resultados posibles: éxito o fracaso.
+
+Para utilizar esta distribución deben cumplirse las siguientes condiciones:
+
+- Existe un número fijo de ensayos $n$.
+- Cada ensayo tiene únicamente dos resultados posibles.
+- La probabilidad de éxito $p$ permanece constante.
+- Los ensayos son independientes.
+
+Si $X$ representa el número de éxitos obtenidos en $n$ ensayos, $X\sim B(n,p)$. La función de probabilidad binomial está dada por:
+
+$$
+P(X=x)=\binom{n}{x}p^x(1-p)^{n-x}
+$$
+
+El coeficiente binomial es:
+
+$$
+\binom{n}{x}=\frac{n!}{x!(n-x)!}
+$$
+
+- $n$ es el número total de ensayos.
+- $x$ es el número de éxitos de interés.
+- $p$ es la probabilidad de éxito.
+- $1-p$ es la probabilidad de fracaso.
+
+<WorkedExample title="American Airlines">
+
+American Airlines estima que el 8% de los pasajeros con reserva no se presentan a su vuelo. Para un vuelo se seleccionan aleatoriamente 15 pasajeros con reserva.
+
+1. ¿Cuál es la probabilidad de que exactamente 2 pasajeros no se presenten?
+2. ¿Cuál es la probabilidad de que como máximo 3 pasajeros no se presenten?
+3. ¿Cuál es la probabilidad de que por lo menos 13 pasajeros sí se presenten?
+
+Definimos $X$ como el número de pasajeros que no se presentan. Entonces $X\sim B(15,0.08)$, con $n=15$, $p=0.08$ y $q=1-p=0.92$.
+
+##### a) Exactamente 2 pasajeros no se presentan
+
+La expresión «exactamente 2» corresponde a $P(X=2)$. Sustituimos en la fórmula binomial:
+
+$$
+P(X=x)=\binom{n}{x}p^x(1-p)^{n-x}
+$$
+
+$$
+P(X=2)=\binom{15}{2}(0.08)^2(0.92)^{13}
+$$
+
+**Aplicando la fórmula en R.** El código reproduce la fórmula binomial mediante factoriales.
+
+```r
+n <- 15
+x <- 2
+p <- 0.08
+(factorial(n) / (factorial(x) * factorial(n - x))) *
+  p^x * (1 - p)^(n - x)
+```
+
+<Result>
+
+$P(X=2)\approx0.2273=22.73\%$
+
+</Result>
+
+**Función directa en R.** `dbinom()` calcula la probabilidad de obtener un valor exacto de una variable binomial.
+
+```r
+dbinom(2, size = 15, prob = 0.08)
+```
+
+##### b) Como máximo 3 pasajeros no se presentan
+
+La expresión «como máximo 3» significa $X\le3$. Por lo tanto:
+
+$$
+P(X\le3)=P(X=0)+P(X=1)+P(X=2)+P(X=3)
+$$
+
+$$
+P(X\le3)=\sum_{x=0}^{3}\binom{15}{x}(0.08)^x(0.92)^{15-x}
+$$
+
+**Aplicando la fórmula en R.** R evalúa la fórmula para $x=0,1,2,3$ y luego suma los resultados.
+
+```r
+n <- 15
+p <- 0.08
+x <- 0:3
+prob <- (factorial(n) /
+  (factorial(x) * factorial(n - x))) *
+  p^x * (1 - p)^(n - x)
+sum(prob)
+```
+
+<Result>
+
+$P(X\le3)\approx0.9727=97.27\%$
+
+</Result>
+
+**Función directa en R.** `pbinom()` calcula la probabilidad acumulada hasta un determinado valor, $P(X\le x)$.
+
+```r
+pbinom(3, size = 15, prob = 0.08)
+```
+
+##### c) Por lo menos 13 pasajeros sí se presentan
+
+La variable $X$ representa el número de pasajeros que no se presentan. Si por lo menos 13 de los 15 pasajeros sí se presentan, pueden faltar como máximo $15-13=2$ pasajeros.
+
+$$
+P(\text{por lo menos 13 se presentan})=P(X\le2)
+$$
+
+$$
+P(X\le2)=\sum_{x=0}^{2}\binom{15}{x}(0.08)^x(0.92)^{15-x}
+$$
+
+**Aplicando la fórmula en R.**
+
+```r
+n <- 15
+p <- 0.08
+x <- 0:2
+prob <- (factorial(n) /
+  (factorial(x) * factorial(n - x))) *
+  p^x * (1 - p)^(n - x)
+sum(prob)
+```
+
+<Result>
+
+$P(X\le2)\approx0.8870=88.70\%$
+
+</Result>
+
+**Función directa en R.** Se utiliza `pbinom()` porque se necesita una probabilidad acumulada.
+
+```r
+pbinom(2, size = 15, prob = 0.08)
+```
+
+</WorkedExample>
+
+#### ¿Cuándo utilizar dbinom() y pbinom()?
+
+- `dbinom(x, size, prob)` se utiliza para una probabilidad exacta $P(X=x)$. Por ejemplo, `dbinom(2, 15, 0.08)` calcula $P(X=2)$.
+- `pbinom(x, size, prob)` acumula las probabilidades desde $0$ hasta $x$. Por ejemplo, `pbinom(2, 15, 0.08)` calcula $P(X\le2)$.
+
+#### Ejercicios propuestos
+
+<Exercise number={1}>
+
+Air France determina que el 92% de sus vuelos de cierta ruta llegan sin una demora superior a 30 minutos. Se observan 10 vuelos.
+
+1. ¿Cuál es la probabilidad de que exactamente 8 vuelos lleguen sin una demora superior a 30 minutos?
+2. ¿Cuál es la probabilidad de que como mínimo 9 vuelos cumplan esa condición?
+3. ¿Cuál es la probabilidad de que como máximo 2 vuelos presenten una demora superior a 30 minutos?
+
+<ExerciseSolution>
+
+Sea $X$ el número de vuelos que llegan sin una demora superior a 30 minutos. Si los vuelos son independientes, $X\sim B(10,0.92)$. La probabilidad de una demora superior a 30 minutos es $1-0.92=0.08$.
+
+1. **Exactamente 8 vuelos cumplen la condición.** Aplicamos la fórmula binomial para $x=8$.
+
+   $$
+   \begin{aligned}
+   P(X=8)&=\binom{10}{8}(0.92)^8(0.08)^2\\
+   &\approx 0.147807.
+   \end{aligned}
+   $$
+
+2. **Como mínimo 9 vuelos cumplen la condición.** Sumamos las probabilidades de que cumplan 9 o 10 vuelos.
+
+   $$
+   \begin{aligned}
+   P(X\ge9)&=\sum_{k=9}^{10}\binom{10}{k}(0.92)^k(0.08)^{10-k}\\
+   &\approx 0.812118.
+   \end{aligned}
+   $$
+
+3. **Como máximo 2 vuelos presentan la demora.** Si se demoran como máximo 2 de los 10 vuelos, al menos 8 cumplen la condición. Sumamos desde 8 hasta 10.
+
+   $$
+   \begin{aligned}
+   P(10-X\le2)&=P(X\ge8)\\
+   &=\sum_{k=8}^{10}\binom{10}{k}(0.92)^k(0.08)^{10-k}\\
+   &\approx 0.959925.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 10
+p <- 0.92
+
+c(
+  a = dbinom(8, size = n, prob = p),
+  # P(X >= 9) es el complemento de P(X <= 8).
+  b = 1 - pbinom(8, size = n, prob = p),
+  # A lo sumo 2 vuelos con demora equivale a X >= 8.
+  c = 1 - pbinom(7, size = n, prob = p)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={2}>
+
+En una planta de Toyota, el control de calidad indica que el 4% de ciertas piezas producidas presentan defectos. Se seleccionan 20 piezas de manera independiente.
+
+1. ¿Cuál es la probabilidad de encontrar exactamente 1 pieza defectuosa?
+2. ¿Cuál es la probabilidad de encontrar como máximo 2 piezas defectuosas?
+3. ¿Cuál es la probabilidad de que por lo menos 19 piezas estén en buen estado?
+
+<ExerciseSolution>
+
+Sea $X$ el número de piezas defectuosas entre las 20 seleccionadas. Como la selección es independiente y la probabilidad de defecto es $0.04$, tenemos $X\sim B(20,0.04)$ y la probabilidad de una pieza en buen estado es $0.96$.
+
+1. **Exactamente 1 pieza defectuosa.** Sustituimos $x=1$ en la fórmula binomial.
+
+   $$
+   \begin{aligned}
+   P(X=1)&=\binom{20}{1}(0.04)(0.96)^{19}\\
+   &\approx 0.368335.
+   \end{aligned}
+   $$
+
+2. **Como máximo 2 piezas defectuosas.** Sumamos las probabilidades para 0, 1 y 2 piezas defectuosas.
+
+   $$
+   \begin{aligned}
+   P(X\le2)&=\sum_{k=0}^{2}\binom{20}{k}(0.04)^k(0.96)^{20-k}\\
+   &\approx 0.956137.
+   \end{aligned}
+   $$
+
+3. **Por lo menos 19 piezas en buen estado.** De las 20 piezas, como máximo una puede ser defectuosa. Sumamos las probabilidades de 0 y 1 defecto.
+
+   $$
+   \begin{aligned}
+   P(20-X\ge19)&=P(X=0)+P(X=1)\\
+   &=(0.96)^{20}+\binom{20}{1}(0.04)(0.96)^{19}\\
+   &\approx 0.810338.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 20
+p <- 0.04
+
+c(
+  a = dbinom(1, size = n, prob = p),
+  b = pbinom(2, size = n, prob = p),
+  # Al menos 19 piezas buenas equivale a X <= 1.
+  c = pbinom(1, size = n, prob = p)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={3}>
+
+Amazon estima que el 85% de los pedidos de una determinada zona son entregados dentro del plazo previsto. Se analizan 12 pedidos.
+
+1. ¿Cuál es la probabilidad de que exactamente 10 pedidos lleguen a tiempo?
+2. ¿Cuál es la probabilidad de que por lo menos 9 pedidos lleguen a tiempo?
+3. ¿Cuál es la probabilidad de que como máximo 2 pedidos lleguen fuera de plazo?
+
+<ExerciseSolution>
+
+Sea $X$ el número de pedidos que llegan a tiempo. Si las entregas son independientes, $X\sim B(12,0.85)$. La probabilidad de que un pedido llegue fuera de plazo es $0.15$.
+
+1. **Exactamente 10 pedidos llegan a tiempo.** Calculamos la probabilidad binomial para 10 entregas a tiempo y 2 fuera de plazo.
+
+   $$
+   \begin{aligned}
+   P(X=10)&=\binom{12}{10}(0.85)^{10}(0.15)^2\\
+   &\approx 0.292358.
+   \end{aligned}
+   $$
+
+2. **Por lo menos 9 pedidos llegan a tiempo.** Sumamos las probabilidades desde 9 hasta 12.
+
+   $$
+   \begin{aligned}
+   P(X\ge9)&=\sum_{k=9}^{12}\binom{12}{k}(0.85)^k(0.15)^{12-k}\\
+   &\approx 0.907794.
+   \end{aligned}
+   $$
+
+3. **Como máximo 2 pedidos llegan fuera de plazo.** Eso equivale a que lleguen a tiempo por lo menos $12-2=10$ pedidos. Sumamos desde 10 hasta 12.
+
+   $$
+   \begin{aligned}
+   P(12-X\le2)&=P(X\ge10)\\
+   &=\sum_{k=10}^{12}\binom{12}{k}(0.85)^k(0.15)^{12-k}\\
+   &\approx 0.735818.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 12
+p <- 0.85
+
+c(
+  a = dbinom(10, size = n, prob = p),
+  b = 1 - pbinom(8, size = n, prob = p),
+  # A lo sumo 2 pedidos fuera de plazo equivale a X >= 10.
+  c = 1 - pbinom(9, size = n, prob = p)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={4}>
+
+Hilton Hotels estima que el 12% de las reservas realizadas para un determinado fin de semana son canceladas antes de la fecha de llegada. Se seleccionan 16 reservas de manera independiente.
+
+1. ¿Cuál es la probabilidad de que exactamente 2 reservas sean canceladas?
+2. ¿Cuál es la probabilidad de que como máximo 3 reservas sean canceladas?
+3. ¿Cuál es la probabilidad de que por lo menos 14 reservas se mantengan activas?
+4. ¿Cuál es la probabilidad de que como mínimo 1 reserva sea cancelada?
+
+<ExerciseSolution>
+
+Sea $X$ el número de reservas canceladas de las 16 seleccionadas. Con independencia y una probabilidad de cancelación de $0.12$, tenemos $X\sim B(16,0.12)$. Cada reserva se mantiene activa con probabilidad $0.88$.
+
+1. **Exactamente 2 reservas se cancelan.** Sustituimos $x=2$ en la fórmula binomial.
+
+   $$
+   \begin{aligned}
+   P(X=2)&=\binom{16}{2}(0.12)^2(0.88)^{14}\\
+   &\approx 0.288603.
+   \end{aligned}
+   $$
+
+2. **Como máximo 3 reservas se cancelan.** Sumamos las probabilidades para 0, 1, 2 y 3 cancelaciones.
+
+   $$
+   \begin{aligned}
+   P(X\le3)&=\sum_{k=0}^{3}\binom{16}{k}(0.12)^k(0.88)^{16-k}\\
+   &\approx 0.883787.
+   \end{aligned}
+   $$
+
+3. **Por lo menos 14 reservas se mantienen activas.** Eso permite como máximo $16-14=2$ cancelaciones.
+
+   $$
+   \begin{aligned}
+   P(16-X\ge14)&=P(X\le2)\\
+   &=\sum_{k=0}^{2}\binom{16}{k}(0.12)^k(0.88)^{16-k}\\
+   &\approx 0.700130.
+   \end{aligned}
+   $$
+
+4. **Como mínimo 1 reserva se cancela.** Usamos el complemento de que las 16 reservas se mantengan activas.
+
+   $$
+   P(X\ge1)=1-P(X=0)=1-(0.88)^{16}\approx 0.870663.
+   $$
+
+**Solución en R**
+
+```r
+n <- 16
+p <- 0.12
+
+c(
+  a = dbinom(2, size = n, prob = p),
+  b = pbinom(3, size = n, prob = p),
+  # Al menos 14 reservas activas equivale a X <= 2.
+  c = pbinom(2, size = n, prob = p),
+  d = 1 - dbinom(0, size = n, prob = p)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>

@@ -1,0 +1,42 @@
+.heroPlot { display: block; width: 100%; height: auto; overflow: visible; }
+.svgLabel { fill: var(--muted); font: 12px var(--mono); letter-spacing: .02em; }
+.plotGrid, .plotGuide, .plotAxis, .heroLeader, .expected, .normalCurve { fill: none; }
+.plotGrid { stroke: var(--chart-soft); stroke-opacity: .13; }
+.plotGuide { stroke: var(--chart-soft); stroke-opacity: .25; stroke-dasharray: 2 4; }
+.plotAxis { stroke: var(--line-strong); }
+.counter { fill: var(--accent-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pegs circle { fill: var(--accent); }
+.barTop { stop-color: var(--chart-soft); }
+.barBottom { stop-color: var(--chart-soft); stop-opacity: .45; }
+.heroBar { fill: url(#hero-bar); }
+.heroPlot [data-highlighted] > .heroBar { fill: var(--accent); }
+.heroPlot [data-highlighted] > text { fill: var(--accent); font-weight: 500; }
+.expected { stroke: var(--muted); stroke-opacity: .45; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.normalCurve { stroke: var(--accent-2); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--accent-2) 45%, transparent)); }
+.ballCore { stop-color: #fff; }
+.ballEdge { stop-color: var(--accent-2); }
+.balls circle { fill: url(#hero-ball); stroke: var(--accent-2); stroke-width: .8; }
+.heroPoint { fill: var(--accent); }
+.heroLeader { stroke: var(--accent); stroke-width: 1.2; }
+.heroAnnotation { fill: var(--accent); font-weight: 500; }
+.normalLabel { fill: var(--accent-2); }
+.annotation { opacity: 0; transform: translateY(4px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.annotation[data-visible] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pegs circle { animation: peg-in .5s var(--ease) var(--peg-delay) backwards; }
+  @keyframes peg-in { from { opacity: 0; r: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .annotation { opacity: 1; transform: none; } }
+
+.distribution { width: 100%; display: block; color: var(--accent); }
+.distribution text { fill: var(--muted); font: 10px var(--mono); }
+.bar { fill: var(--chart-soft); }
+.distribution rect.bar, .distribution rect.strongBar { rx: 2px; }
+.strongBar, .dot { fill: var(--accent); }
+.ring, .sample, .group { fill: none; stroke: var(--accent); }
+.group { stroke: var(--line-strong); }
+.sample { stroke-dasharray: 3 2; }
+.figure { margin: 1.6rem 0 2rem; padding: 1.4rem 1.4rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, var(--surface), var(--wash)); box-shadow: var(--shadow-sm); }
+.figure svg { width: min(100%, 33rem); margin: auto; }
+.figure figcaption { color: var(--muted); font-size: .84rem; margin-top: .5rem; text-align: center; line-height: 1.55; }

@@ -1,0 +1,414 @@
+La distribución multinomial es una extensión de la distribución binomial y se utiliza cuando cada ensayo puede producir más de dos resultados posibles.
+
+Si se realizan $n$ ensayos independientes y existen $k$ categorías con probabilidades $p_1,p_2,\ldots,p_k$, las probabilidades suman $1$ y las frecuencias de las categorías suman $n$.
+
+$$
+p_1+p_2+\cdots+p_k=1
+$$
+
+$$
+x_1+x_2+\cdots+x_k=n
+$$
+
+La función de probabilidad multinomial está dada por:
+
+$$
+P(X_1=x_1,\ldots,X_k=x_k)=
+\frac{n!}{x_1!x_2!\cdots x_k!}\,p_1^{x_1}p_2^{x_2}\cdots p_k^{x_k}
+$$
+
+- $n$ es el número total de ensayos.
+- $x_i$ es el número de observaciones pertenecientes a la categoría $i$.
+- $p_i$ es la probabilidad correspondiente a la categoría $i$.
+
+<WorkedExample title="Aficionados de Fórmula 1">
+
+Entre aficionados de Fórmula 1, el 50% prefiere Ferrari, el 30% McLaren y el 20% Mercedes. Se seleccionan 9 aficionados.
+
+1. Determine la probabilidad de que 4 prefieran Ferrari, 3 McLaren y 2 Mercedes.
+2. Determine la probabilidad de que por lo menos 7 prefieran Ferrari.
+3. Determine la probabilidad de que como máximo 2 prefieran Mercedes.
+
+Sean $X_F$, $X_M$ y $X_{Me}$ los conteos de aficionados que prefieren Ferrari, McLaren y Mercedes, respectivamente.
+
+$$
+n=9,\quad p_F=0.50,\quad p_M=0.30,\quad p_{Me}=0.20
+$$
+
+##### a) 4 Ferrari, 3 McLaren y 2 Mercedes
+
+Se desea calcular $P(X_F=4,X_M=3,X_{Me}=2)$. Aplicando la fórmula multinomial:
+
+$$
+P=\frac{9!}{4!3!2!}(0.50)^4(0.30)^3(0.20)^2
+$$
+
+**Aplicando la fórmula en R.** El código utiliza los factoriales y las probabilidades de las tres categorías.
+
+```r
+n <- 9
+x_ferrari <- 4
+x_mclaren <- 3
+x_mercedes <- 2
+
+p_ferrari <- 0.50
+p_mclaren <- 0.30
+p_mercedes <- 0.20
+
+prob_a_formula <-
+  factorial(n) /
+  (factorial(x_ferrari) *
+    factorial(x_mclaren) *
+    factorial(x_mercedes)) *
+  p_ferrari^x_ferrari *
+  p_mclaren^x_mclaren *
+  p_mercedes^x_mercedes
+
+prob_a_formula
+```
+
+<Result>
+
+$P\approx0.08505=8.505\%$
+
+</Result>
+
+**Función directa en R.** `dmultinom()` calcula la probabilidad de una combinación específica de resultados en una distribución multinomial.
+
+```r
+dmultinom(
+  x = c(4, 3, 2),
+  size = 9,
+  prob = c(0.50, 0.30, 0.20)
+)
+```
+
+##### b) Por lo menos 7 prefieren Ferrari
+
+La expresión «por lo menos 7» significa $X_F\ge7$. Por lo tanto:
+
+$$
+P(X_F\ge7)=P(X_F=7)+P(X_F=8)+P(X_F=9)
+$$
+
+En este inciso solo interesa contar cuántos aficionados prefieren Ferrari. Por ello, Ferrari puede considerarse como éxito y las demás preferencias como el resultado contrario. Así, $X_F\sim B(9,0.50)$.
+
+**Aplicando la fórmula en R.**
+
+```r
+n <- 9
+p <- 0.50
+x <- 7:9
+
+probabilidades_b <-
+  (factorial(n) /
+    (factorial(x) * factorial(n - x))) *
+  p^x *
+  (1 - p)^(n - x)
+prob_b_formula <- sum(probabilidades_b)
+
+prob_b_formula
+```
+
+<Result>
+
+$P(X_F\ge7)\approx0.08984=8.984\%$
+
+</Result>
+
+**Función directa en R.** Como `pbinom()` calcula $P(X\le x)$, se usa el complemento:
+
+$$
+P(X_F\ge7)=1-P(X_F\le6)
+$$
+
+```r
+1 - pbinom(
+  6,
+  size = 9,
+  prob = 0.50
+)
+```
+
+##### c) Como máximo 2 prefieren Mercedes
+
+La expresión «como máximo 2» significa $X_{Me}\le2$. Por lo tanto:
+
+$$
+P(X_{Me}\le2)=P(X_{Me}=0)+P(X_{Me}=1)+P(X_{Me}=2)
+$$
+
+Solo interesa distinguir entre quienes prefieren Mercedes y quienes prefieren otra escudería. Por ello, $X_{Me}\sim B(9,0.20)$.
+
+**Aplicando la fórmula en R.**
+
+```r
+n <- 9
+p <- 0.20
+x <- 0:2
+
+probabilidades_c <-
+  (factorial(n) /
+    (factorial(x) * factorial(n - x))) *
+  p^x *
+  (1 - p)^(n - x)
+prob_c_formula <- sum(probabilidades_c)
+
+prob_c_formula
+```
+
+<Result>
+
+$P(X_{Me}\le2)\approx0.7382=73.82\%$
+
+</Result>
+
+**Función directa en R.** Se utiliza `pbinom()` para acumular desde $0$ hasta $2$.
+
+```r
+pbinom(
+  2,
+  size = 9,
+  prob = 0.20
+)
+```
+
+</WorkedExample>
+
+#### ¿Cuándo utilizar dmultinom() y pbinom()?
+
+La función `dmultinom()` se utiliza para calcular la probabilidad de una combinación exacta entre varias categorías.
+
+$$
+P(X_1=x_1,X_2=x_2,\ldots,X_k=x_k)
+$$
+
+Por ejemplo:
+
+```r
+dmultinom(c(4, 3, 2),
+         size = 9,
+         prob = c(0.50, 0.30, 0.20))
+```
+
+Cuando solo interesa el número de individuos de una categoría, se analiza esa categoría frente al conjunto de las demás. En esos casos se pueden utilizar las funciones binomiales `dbinom()` para una probabilidad exacta o `pbinom()` para una acumulada.
+
+#### Ejercicios propuestos
+
+<Exercise number={1}>
+
+Una consultora indica que, entre ciertos pasajeros frecuentes de SkyTeam, el 45% prefiere Air France, el 35% KLM y el 20% Delta Air Lines. Se seleccionan 8 pasajeros.
+
+1. Determine la probabilidad de que 4 prefieran Air France, 3 KLM y 1 Delta Air Lines.
+2. Determine la probabilidad de que 5 prefieran Air France, 2 KLM y 1 Delta Air Lines.
+3. Determine la probabilidad de que 6 prefieran Air France, 1 KLM y 1 Delta Air Lines.
+
+<ExerciseSolution>
+
+Sean $X_1$, $X_2$ y $X_3$ los conteos de quienes prefieren Air France, KLM y Delta Air Lines, respectivamente. En el modelo multinomial de $n=8$ selecciones independientes, las probabilidades son $(0.45,0.35,0.20)$. Escribimos $P(a,b,c)$ para la probabilidad conjunta de esos tres conteos.
+
+1. Para $(4,3,1)$, el coeficiente multinomial es $\frac{8!}{4!3!1!}=280$.
+
+   $$
+   \begin{aligned}
+   P(4,3,1)&=280(0.45)^4(0.35)^3(0.20)\\
+   &\approx 0.098456.
+   \end{aligned}
+   $$
+
+2. Para $(5,2,1)$, el coeficiente es $\frac{8!}{5!2!1!}=168$.
+
+   $$
+   \begin{aligned}
+   P(5,2,1)&=168(0.45)^5(0.35)^2(0.20)\\
+   &\approx 0.075952.
+   \end{aligned}
+   $$
+
+3. Para $(6,1,1)$, el coeficiente es $\frac{8!}{6!1!1!}=56$.
+
+   $$
+   \begin{aligned}
+   P(6,1,1)&=56(0.45)^6(0.35)(0.20)\\
+   &\approx 0.032551.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 8
+p <- c(air_france = 0.45, klm = 0.35, delta = 0.20)
+
+c(
+  a = dmultinom(c(4, 3, 1), size = n, prob = p),
+  b = dmultinom(c(5, 2, 1), size = n, prob = p),
+  c = dmultinom(c(6, 1, 1), size = n, prob = p)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={2}>
+
+Entre viajeros frecuentes de Star Alliance, el 50% prefiere Lufthansa, el 30% United Airlines y el 20% Air Canada. Se seleccionan 10 pasajeros.
+
+1. Calcule la probabilidad de que 5 prefieran Lufthansa, 3 United Airlines y 2 Air Canada.
+2. Calcule la probabilidad de que 7 prefieran Lufthansa, 2 United Airlines y 1 Air Canada.
+
+<ExerciseSolution>
+
+Sean $X_1$, $X_2$ y $X_3$ los conteos de las preferencias por Lufthansa, United Airlines y Air Canada, respectivamente. Usamos un modelo multinomial con $n=10$ selecciones independientes y probabilidades $(0.50,0.30,0.20)$. Escribimos $P(a,b,c)$ para la probabilidad conjunta de esos conteos.
+
+1. Para $(5,3,2)$, el coeficiente multinomial es $\frac{10!}{5!3!2!}=2520$.
+
+   $$
+   \begin{aligned}
+   P(5,3,2)&=2520(0.50)^5(0.30)^3(0.20)^2\\
+   &=0.08505.
+   \end{aligned}
+   $$
+
+2. Para $(7,2,1)$, el coeficiente es $\frac{10!}{7!2!1!}=360$.
+
+   $$
+   \begin{aligned}
+   P(7,2,1)&=360(0.50)^7(0.30)^2(0.20)\\
+   &=0.050625.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 10
+p <- c(lufthansa = 0.50, united = 0.30, air_canada = 0.20)
+
+c(
+  a = dmultinom(c(5, 3, 2), size = n, prob = p),
+  b = dmultinom(c(7, 2, 1), size = n, prob = p)
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={3}>
+
+En una encuesta a visitantes, el 40% prefiere atracciones de Disney, el 35% montañas rusas de Six Flags y el 25% espectáculos familiares. Se seleccionan 8 visitantes.
+
+1. Calcule la probabilidad de que 3 prefieran Disney, 3 Six Flags y 2 atracciones familiares.
+2. Calcule la probabilidad de que por lo menos 6 prefieran Disney.
+3. Calcule la probabilidad de que como máximo 1 prefiera atracciones familiares.
+
+<ExerciseSolution>
+
+Sean $X_1$, $X_2$ y $X_3$ los conteos de quienes prefieren Disney, Six Flags y los espectáculos familiares, respectivamente. Para $n=8$ selecciones independientes, el modelo multinomial tiene probabilidades $(0.40,0.35,0.25)$. En los incisos b) y c) agrupamos las demás preferencias para contar una sola categoría con un modelo binomial.
+
+1. Los tres conteos pedidos son $(3,3,2)$. El coeficiente multinomial es $\frac{8!}{3!3!2!}=560$.
+
+   $$
+   \begin{aligned}
+   P(X_1=3,X_2=3,X_3=2)
+   &=560(0.40)^3(0.35)^3(0.25)^2\\
+   &=0.09604.
+   \end{aligned}
+   $$
+
+2. Como $X_1\sim B(8,0.40)$, sumamos las probabilidades de $6$, $7$ y $8$ preferencias por Disney.
+
+   $$
+   \begin{aligned}
+   P(X_1\ge6)&=\sum_{j=6}^{8}\binom{8}{j}(0.40)^j(0.60)^{8-j}\\
+   &\approx 0.049807.
+   \end{aligned}
+   $$
+
+3. Como $X_3\sim B(8,0.25)$, «como máximo 1» incluye cero o una preferencia por los espectáculos familiares.
+
+   $$
+   \begin{aligned}
+   P(X_3\le1)&=P(X_3=0)+P(X_3=1)\\
+   &=(0.75)^8+8(0.25)(0.75)^7\\
+   &\approx 0.367081.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 8
+p <- c(disney = 0.40, six_flags = 0.35, familiares = 0.25)
+
+c(
+  a = dmultinom(c(3, 3, 2), size = n, prob = p),
+  # P(X >= 6) = P(X > 5)
+  b = pbinom(5, size = n, prob = p[["disney"]], lower.tail = FALSE),
+  c = pbinom(1, size = n, prob = p[["familiares"]])
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
+
+<Exercise number={4}>
+
+Una tienda especializada en perfumería determina que, entre sus clientes, el 45% prefiere perfumes de Dior, el 35% Chanel y el 20% Giorgio Armani. Se seleccionan 10 clientes.
+
+1. Determine la probabilidad de que 5 prefieran Dior, 3 Chanel y 2 Giorgio Armani.
+2. Determine la probabilidad de que por lo menos 7 prefieran Dior.
+3. Determine la probabilidad de que como máximo 2 prefieran Giorgio Armani.
+
+<ExerciseSolution>
+
+Sean $X_1$, $X_2$ y $X_3$ los conteos de quienes prefieren Dior, Chanel y Giorgio Armani, respectivamente. Usamos un modelo multinomial con $n=10$ selecciones independientes y probabilidades $(0.45,0.35,0.20)$. Para estudiar una sola marca, agrupamos las otras dos en la categoría «otra marca» y usamos su distribución binomial marginal.
+
+1. Los tres conteos pedidos son $(5,3,2)$. El coeficiente multinomial es $\frac{10!}{5!3!2!}=2520$.
+
+   $$
+   \begin{aligned}
+   P(X_1=5,X_2=3,X_3=2)
+   &=2520(0.45)^5(0.35)^3(0.20)^2\\
+   &\approx 0.079749.
+   \end{aligned}
+   $$
+
+2. Como $X_1\sim B(10,0.45)$, «por lo menos 7» incluye de $7$ a $10$ preferencias por Dior.
+
+   $$
+   \begin{aligned}
+   P(X_1\ge7)&=\sum_{j=7}^{10}\binom{10}{j}(0.45)^j(0.55)^{10-j}\\
+   &\approx 0.101995.
+   \end{aligned}
+   $$
+
+3. Como $X_3\sim B(10,0.20)$, «como máximo 2» incluye $0$, $1$ o $2$ preferencias por Giorgio Armani.
+
+   $$
+   \begin{aligned}
+   P(X_3\le2)&=\sum_{j=0}^{2}\binom{10}{j}(0.20)^j(0.80)^{10-j}\\
+   &\approx 0.677800.
+   \end{aligned}
+   $$
+
+**Solución en R**
+
+```r
+n <- 10
+p <- c(dior = 0.45, chanel = 0.35, armani = 0.20)
+
+c(
+  a = dmultinom(c(5, 3, 2), size = n, prob = p),
+  # P(X >= 7) = P(X > 6)
+  b = pbinom(6, size = n, prob = p[["dior"]], lower.tail = FALSE),
+  c = pbinom(2, size = n, prob = p[["armani"]])
+)
+```
+
+</ExerciseSolution>
+
+</Exercise>
